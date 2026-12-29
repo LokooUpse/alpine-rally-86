@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ALPINE '86 — Group B Mountain Rally</title>
+<link rel="stylesheet" href="css/styles.css?v=20261229c">
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<div id="portrait-hint">
+  <span>Для лучшего обзора поверни телефон горизонтально</span>
+  <button id="btn-dismiss-portrait" aria-label="Закрыть">✕</button>
+</div>
+
+<!-- ================= MAIN MENU ================= -->
+<div id="screen-menu" class="screen active">
+  <div class="menu-header">
+    <div class="brand-box">
+      <div class="brand-kicker">GROUP B • 1986 • ALPS STAGE</div>
+      <h1 class="brand-title font-racing">ALPINE <span>'86</span> RALLY</h1>
+      <div class="rally-stripe" style="margin-top:5px; max-width:190px; height:3px;"></div>
+      <p class="brand-sub">Col du Galibier • 2.6 км горного серпантина</p>
+    </div>
+    <div class="best-time-badge interactive">
+      <div class="label">Рекорд трассы</div>
+      <div class="value font-racing" id="menu-best-time">--:--.--</div>
+    </div>
+  </div>
+
+  <div class="menu-footer">
+    <div class="menu-actions interactive">
+      <button class="btn btn-primary" id="btn-start-race">
+        <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+        СТАРТ ГОНКИ
+      </button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-open-garage">
+          <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l1.5-6.5A2 2 0 0 1 9.4 9h5.2a2 2 0 0 1 1.9 1.5L18 17"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>
+          ГАРАЖ
+        </button>
+        <button class="btn btn-secondary" id="btn-open-settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          ОПЦИИ
+        </button>
+      </div>
+    </div>
+
+    <div class="selected-car-pill interactive" id="menu-car-pill" style="cursor:pointer;">
+      <div class="car-tag">Болид • Нажми для обзора</div>
+      <div class="car-name font-racing" id="menu-car-name">ВАЗ-2108 РАЛЛИ #13</div>
+      <div class="car-meta" id="menu-car-meta">AWD • 300 л.с. • 960 кг</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GARAGE / CAR SELECT ================= -->
+<div id="screen-garage" class="screen">
+  <div class="garage-top interactive">
+    <button class="btn btn-secondary" id="btn-garage-back" style="padding:7px 12px; font-size:11.5px;">← МЕНЮ</button>
+    <div class="garage-title font-racing">ГАРАЖ ГРУППЫ B</div>
+    <div style="width:76px;"></div>
+  </div>
+
+  <div class="garage-bottom interactive">
+    <div class="garage-info-panel">
+      <div class="garage-car-header">
+        <h2 class="font-racing" id="garage-car-name">ВАЗ-2108 РАЛЛИ #13</h2>
+        <div class="specs-line" id="garage-car-specs">AWD • 300 л.с. • 960 кг</div>
+        <p id="garage-car-desc">Боевой раллийный хэтчбек с расширением, каркасом и цепким полным приводом для горных спецучастков.</p>
+      </div>
+      <div class="stat-bars">
+        <div class="stat-row">
+          <span>Скорость</span>
+          <div class="stat-track"><div class="stat-fill" id="stat-speed" style="width:92%"></div></div>
+          <span class="stat-val" id="val-speed">92</span>
+        </div>
+        <div class="stat-row">
+          <span>Разгон</span>
+          <div class="stat-track"><div class="stat-fill" id="stat-accel" style="width:95%"></div></div>
+          <span class="stat-val" id="val-accel">95</span>
+        </div>
+        <div class="stat-row">
+          <span>Сцепление</span>
+          <div class="stat-track"><div class="stat-fill" id="stat-grip" style="width:88%"></div></div>
+          <span class="stat-val" id="val-grip">88</span>
+        </div>
+        <div class="stat-row">
+          <span>Дрифт</span>
+          <div class="stat-track"><div class="stat-fill" id="stat-drift" style="width:80%"></div></div>
+          <span class="stat-val" id="val-drift">80</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-cards" id="car-cards-container"></div>
+
+    <div class="garage-cta-row">
+      <button class="btn btn-secondary" id="btn-garage-confirm" style="flex:1;">ВЫБРАТЬ И В МЕНЮ</button>
+      <button class="btn btn-primary" id="btn-garage-race" style="flex:1.4;">▶ НА СТАРТ!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RACE HUD (AAA RALLY) ================= -->
+<div id="screen-race" class="screen">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="timer-box">
+        <div class="timer-main font-racing" id="hud-time">00:00.00</div>
+        <div class="timer-sub">
+          <span id="hud-sector">СЕКТОР 1/4</span>
+          <span class="timer-sep"></span>
+          <span id="hud-dist">2.40 КМ</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="hud-progress"></div></div>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="140" height="140"></canvas>
+      </div>
+    </div>
+
+    <div class="pacenote-box" id="pacenote-box">
+      <div class="pacenote-tile" id="pacenote-tile">
+        <div class="pacenote-arrow" id="pacenote-arrow">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        </div>
+        <span class="pacenote-grade font-racing" id="pacenote-grade"></span>
+      </div>
+      <div class="pacenote-text">
+        <div class="pacenote-call font-racing" id="pacenote-call">ПРЯМАЯ</div>
+        <div class="pacenote-dist" id="pacenote-dist">120 м</div>
+      </div>
+    </div>
+
+    <div class="hud-right interactive">
+      <button class="icon-btn" id="btn-hud-reset" title="Вернуть на трассу (R)" aria-label="Сброс">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-hud-cam" title="Камера (C)" aria-label="Камера">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-hud-mute" title="Звук" aria-label="Звук">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+      </button>
+      <button class="icon-btn btn-pause-accent" id="btn-hud-pause" title="Пауза" aria-label="Пауза">
+        <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Left-Edge WRC Vertical Stage Progress Rail -->
+  <div class="stage-rail">
+    <span class="stage-rail-label font-racing">FIN</span>
+    <div class="stage-rail-track">
+      <div class="stage-rail-fill" id="hud-rail-fill"></div>
+      <div class="stage-rail-tick" style="bottom:25%"></div>
+      <div class="stage-rail-tick" style="bottom:50%"></div>
+      <div class="stage-rail-tick" style="bottom:75%"></div>
+      <div class="stage-rail-car" id="hud-rail-car"></div>
+    </div>
+    <span class="stage-rail-label font-racing">ST</span>
+  </div>
+
+  <div class="center-banner">
+    <div id="countdown-text" class="font-racing">3</div>
+    <div id="toast-banner" class="font-racing">СЕКТОР 1</div>
+  </div>
+
+  <div class="hud-bottom">
+    <!-- Left Steering Controls -->
+    <div class="touch-group interactive" id="steer-buttons-wrap">
+      <button class="touch-btn" id="touch-left" aria-label="Влево">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="touch-btn" id="touch-right" aria-label="Вправо">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="interactive" id="steer-slider-wrap">
+      <div id="steer-knob"></div>
+    </div>
+
+    <!-- Center Frameless AAA SVG Arc Tachometer -->
+    <div class="dash-cluster" id="dash-cluster">
+      <svg class="tacho-svg" viewBox="0 0 188 82" aria-hidden="true">
+        <defs>
+          <linearGradient id="tachoGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#f8fafc"/>
+            <stop offset="78%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#ef233c"/>
+          </linearGradient>
+        </defs>
+        <!-- Full 180-deg semi-circle arc (r=74, cx=94, cy=78, length=232.5) -->
+        <path class="tacho-bg-arc" d="M 20 78 A 74 74 0 0 1 168 78"/>
+        <path class="tacho-redline-arc" d="M 154 34 A 74 74 0 0 1 168 78"/>
+        <path class="tacho-fill-arc" id="hud-rpm-arc" d="M 20 78 A 74 74 0 0 1 168 78" stroke-dasharray="232.5" stroke-dashoffset="210"/>
+      </svg>
+      <div class="dash-readout">
+        <span class="dash-speed font-racing" id="hud-speed">0</span>
+        <div class="dash-meta">
+          <span class="dash-gear font-racing" id="hud-gear">1</span>
+          <span class="dash-unit">КМ/Ч</span>
+        </div>
+      </div>
+      <div class="dash-bottom-bars">
+        <span class="turbo-label font-racing">BST</span>
+        <div class="turbo-track"><div class="turbo-fill" id="hud-turbo"></div></div>
+      </div>
+    </div>
+
+    <!-- Right Sculpted Motorsport Pedals -->
+    <div class="touch-group interactive">
+      <button class="touch-btn btn-pedal btn-handbrake" id="touch-handbrake" aria-label="Ручник">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="12" cy="12" r="7"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span class="sub">РУЧН</span>
+      </button>
+      <button class="touch-btn btn-pedal btn-brake" id="touch-brake" aria-label="Тормоз">
+        <svg viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M6 9h12M6 15h12"/></svg>
+        <span class="sub">ТОРМ</span>
+      </button>
+      <button class="touch-btn btn-pedal btn-gas" id="touch-gas" aria-label="Газ">
+        <svg viewBox="0 0 24 24" style="width:24px;height:24px"><polyline points="18 15 12 9 6 15"/></svg>
+        <span class="sub">ГАЗ</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS MODAL (COMPACT 2-COL LANDSCAPE) ================= -->
+<div id="modal-settings" class="modal-backdrop">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <div class="modal-title font-racing">НАСТРОЙКИ</div>
+      <button class="modal-close-x" onclick="document.getElementById('btn-close-settings').click()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="rally-stripe" style="height:3px; flex-shrink:0;"></div>
+
+    <div class="modal-body">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <span class="setting-label">Графика (WebGL2)</span>
+          <div class="seg-control" id="seg-quality">
+            <button class="seg-btn" data-val="potato">Потато</button>
+            <button class="seg-btn" data-val="low">Низкая</button>
+            <button class="seg-btn active" data-val="med">Средняя</button>
+            <button class="seg-btn" data-val="high">Высокая</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Управление рулём</span>
+          <div class="seg-control" id="seg-steer">
+            <button class="seg-btn active" data-val="buttons">Кнопки ◀ ▶</button>
+            <button class="seg-btn" data-val="slider">Слайдер</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Атмосфера и HDRI-небо</span>
+          <div class="seg-control" id="seg-sky">
+            <button class="seg-btn active" data-val="golden">Рассвет</button>
+            <button class="seg-btn" data-val="noon">День</button>
+            <button class="seg-btn" data-val="sunset">Закат</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Покрытие и лужи</span>
+          <div class="seg-control" id="seg-wet">
+            <button class="seg-btn" data-val="dry">Сухо</button>
+            <button class="seg-btn active" data-val="damp">Лужи</button>
+            <button class="seg-btn" data-val="wet">Ливень</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Размытие (Motion Blur)</span>
+          <div class="seg-control" id="seg-blur">
+            <button class="seg-btn" data-val="off">Выкл</button>
+            <button class="seg-btn active" data-val="med">Сред</button>
+            <button class="seg-btn" data-val="high">Макс</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Звук двигателя</span>
+          <div class="seg-control" id="seg-audio">
+            <button class="seg-btn active" data-val="on">Вкл</button>
+            <button class="seg-btn" data-val="off">Выкл</button>
+          </div>
+        </div>
+
+        <div class="setting-group span-2">
+          <span class="setting-label">Цветокоррекция (Color Grade)</span>
+          <div class="seg-control" id="seg-grade">
+            <button class="seg-btn active" data-val="kodak86">Кино '86</button>
+            <button class="seg-btn" data-val="alpine">Альпы</button>
+            <button class="seg-btn" data-val="warm">Закат</button>
+            <button class="seg-btn" data-val="vhs86">VHS '86</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer-bar">
+      <div class="pc-keys-hint">ПК: <b>WASD / Стрелки</b> — езда • <b>Пробел</b> — ручник • <b>C</b> — камера • <b>R</b> — сброс</div>
+      <button class="btn btn-primary" id="btn-close-settings" style="min-width:136px; padding:8px 20px;">ГОТОВО</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAUSE MODAL ================= -->
+<div id="modal-pause" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title font-racing">ПАУЗА</div>
+    </div>
+    <div class="rally-stripe" style="height:3px; flex-shrink:0;"></div>
+    <div class="pause-grid">
+      <button class="btn btn-primary span-2" id="btn-resume">▶ ПРОДОЛЖИТЬ</button>
+      <button class="btn btn-secondary" id="btn-restart-pause">↺ ЗАНОВО</button>
+      <button class="btn btn-secondary" id="btn-pause-settings">ОПЦИИ</button>
+      <button class="btn btn-secondary span-2" id="btn-quit-menu">В ГЛАВНОЕ МЕНЮ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FINISH MODAL ================= -->
+<div id="modal-finish" class="modal-backdrop">
+  <div class="modal-card modal-wide" style="width:min(560px, 92vw);">
+    <div class="modal-head">
+      <div class="modal-title font-racing">ФИНИШ СПЕЦУЧАСТКА!</div>
+      <div id="finish-medal" class="medal-badge" style="background:rgba(255,183,3,0.2); color:#ffb703;">ЗОЛОТО • ПРОФИ</div>
+    </div>
+    <div class="rally-stripe" style="height:3px; flex-shrink:0;"></div>
+
+    <div class="finish-grid">
+      <div class="finish-stat">
+        <div class="k">Время</div>
+        <div class="v font-racing" id="fin-time" style="color:var(--accent-amber);">01:24.50</div>
+      </div>
+      <div class="finish-stat">
+        <div class="k">Рекорд</div>
+        <div class="v font-racing" id="fin-best">01:24.50</div>
+      </div>
+      <div class="finish-stat">
+        <div class="k">Макс. скор.</div>
+        <div class="v font-racing" id="fin-topspeed">182 км/ч</div>
+      </div>
+      <div class="finish-stat">
+        <div class="k">Штрафы</div>
+        <div class="v font-racing" id="fin-penalties">0.0 с</div>
+      </div>
+    </div>
+
+    <div class="pause-grid" style="margin-top:2px;">
+      <button class="btn btn-primary span-2" id="btn-finish-retry">↺ ПРОЕХАТЬ ЕЩЁ РАЗ</button>
+      <button class="btn btn-secondary" id="btn-finish-garage">ГАРАЖ</button>
+      <button class="btn btn-secondary" id="btn-finish-menu">МЕНЮ</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/world_pbr_data.js?v=20261229c"></script>
+<script src="js/vaz2108_model_data.js?v=20261229c"></script>
+<script src="js/hdri_environment.js?v=20261229c"></script>
+<script src="js/lib/GLTFLoader.js?v=20261229c"></script>
+<script src="js/photo_pbr_loader.js?v=20261229c"></script>
+<script src="js/real_models_loader.js?v=20261229c"></script>
+<script src="js/pc_render_pipeline.js?v=20261229c"></script>
+<script src="js/alpine_trees.js?v=20261229c"></script>
+<script src="js/alpine_horizon.js?v=20261229c"></script>
+<script src="js/alpine_set_dressing.js?v=20261229c"></script>
+<script src="js/game.js?v=20261229c"></script>
+</body>
+</html>
